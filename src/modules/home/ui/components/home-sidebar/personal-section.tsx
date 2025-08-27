@@ -2,9 +2,10 @@
 "use client";
 
 import { HistoryIcon, ListVideoIcon, ThumbsUpIcon } from "lucide-react";
+import Link from "next/link";
 
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
-import Link from "next/link";
+import { useClerk, useAuth } from "@clerk/nextjs";
 
 const items = [
     {
@@ -28,6 +29,9 @@ const items = [
 ];
 
 export const PersonalSection = () => {
+    const clerk = useClerk();
+    const { isSignedIn } = useAuth();
+    
     return (
         <SidebarGroup>
             <SidebarGroupLabel>You</SidebarGroupLabel>
@@ -39,7 +43,12 @@ export const PersonalSection = () => {
                                 tooltip={item.title}
                                 asChild
                                 isActive={false}    // TODO: change to look at the current path name
-                                onClick={() => {}}      // TODO: do something on click
+                                onClick={(e) => {
+                                    if(!isSignedIn && item.auth) {
+                                        e.preventDefault();
+                                        return clerk.openSignIn();
+                                    }
+                                }}      // TODO: do something on click
                             >
                                 <Link href={item.url}>
                                     <item.icon />
